@@ -1,53 +1,82 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 
-class Student
+class Grandma
 {
-    public string LastName { get; set; }
-    public string FirstName { get; set; }
-    public int BirthYear { get; set; }
-    public string Exam { get; set; }
-    public int Score { get; set; }
+    public string Name { get; set; }
+    public int Age { get; set; }
+    public Dictionary<string, string> Diseases { get; set; } = new Dictionary<string, string>();
+}
+
+class Hospital
+{
+    public string Name { get; set; }
+    public List<string> TreatedDiseases { get; set; } = new List<string>();
+    public int Capacity { get; set; }
+    public Stack<Grandma> Patients { get; set; } = new Stack<Grandma>();
 }
 
 class Program
 {
     static void Main()
     {
-        Console.WriteLine("Задача 2");
-        string filePath = "students.txt";
-        if (!File.Exists(filePath))
-            File.WriteAllLines(filePath, new[] { "Иванов;Иван;2003;Математика;85", "Петров;Петр;2004;Физика;90" });
-
-        List<Student> students = File.ReadAllLines(filePath)
-            .Select(l => l.Split(';'))
-            .Select(p => new Student { LastName = p[0], FirstName = p[1], BirthYear = int.Parse(p[2]), Exam = p[3], Score = int.Parse(p[4]) })
-            .ToList();
+        Console.WriteLine("Задача 3");
+        var hospitals = new List<Hospital>
+        {
+            new Hospital { Name = "Городская", TreatedDiseases = new List<string>{"Простуда", "Грипп"}, Capacity = 2 },
+            new Hospital { Name = "Кардио", TreatedDiseases = new List<string>{"Аритмия", "Гипертония"}, Capacity = 1 }
+        };
+        var queue = new Queue<Grandma>();
 
         while (true)
         {
-            Console.WriteLine("Команды: Новый студент | Удалить | Сортировать | Выход");
-            string cmd = Console.ReadLine();
-            if (cmd == "Выход") break;
+            Console.WriteLine("1 - Добавить бабушку, 2 - Распределить, 3 - Статус, 0 - Выход");
+            string input = Console.ReadLine();
+            if (input == "0") break;
 
-            if (cmd == "Новый студент")
+            if (input == "1")
             {
-                Console.Write("Фамилия Имя Год Экзамен Баллы (через пробел): ");
+                Console.Write("Имя, возраст: ");
                 var p = Console.ReadLine().Split(' ');
-                students.Add(new Student { LastName = p[0], FirstName = p[1], BirthYear = int.Parse(p[2]), Exam = p[3], Score = int.Parse(p[4]) });
+                var g = new Grandma { Name = p[0], Age = int.Parse(p[1]) };
+                Console.Write("Болезни (через запятую, пусто - нет): ");
+                string dis = Console.ReadLine();
+                if (!string.IsNullOrWhiteSpace(dis))
+                    foreach (var d in dis.Split(','))
+                        g.Diseases[d.Trim()] = "Лекарство";
+                queue.Enqueue(g);
             }
-            else if (cmd == "Удалить")
+            else if (input == "2")
             {
-                Console.Write("Введите Фамилию и Имя: ");
-                var p = Console.ReadLine().Split(' ');
-                students.RemoveAll(s => s.LastName == p[0] && s.FirstName == p[1]);
+                while (queue.Count > 0)
+                {
+                    var g = queue.Dequeue();
+                    Hospital target = null;
+
+                    if (g.Diseases.Count == 0)
+                    {
+                        target = hospitals.FirstOrDefault(h => h.Patients.Count < h.Capacity);
+                    }
+                    else
+                    {
+                        target = hospitals.FirstOrDefault(h =>
+                            h.Patients.Count < h.Capacity &&
+                            h.TreatedDiseases.Intersect(g.Diseases.Keys).Count() > g.Diseases.Count * 0.5);
+                    }
+
+                    if (target != null) target.Patients.Push(g);
+                    else Console.WriteLine($"{g.Name} остаётся на улице плакать.");
+                }
             }
-            else if (cmd == "Сортировать")
+            else if (input == "3")
             {
-                students = students.OrderBy(s => s.Score).ToList();
-                foreach (var s in students) Console.WriteLine($"{s.LastName} {s.FirstName} - {s.Score}");
+                foreach (var h in hospitals)
+                {
+                    double fill = (double)h.Patients.Count / h.Capacity * 100;
+                    Console.WriteLine($"{h.Name}: {string.Join(", ", h.TreatedDiseases)} | Пациентов: {h.Patients.Count}/{h.Capacity} ({fill:F1}%)");
+                    foreach (var p in h.Patients) Console.WriteLine($"  - {p.Name}");
+                }
             }
         }
     }
