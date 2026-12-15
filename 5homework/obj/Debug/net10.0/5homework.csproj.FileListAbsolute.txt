@@ -1,0 +1,15 @@
+/Users/user/RiderProjects/5homework/5homework/bin/Debug/net10.0/5homework
+/Users/user/RiderProjects/5homework/5homework/bin/Debug/net10.0/5homework.deps.json
+/Users/user/RiderProjects/5homework/5homework/bin/Debug/net10.0/5homework.runtimeconfig.json
+/Users/user/RiderProjects/5homework/5homework/bin/Debug/net10.0/5homework.dll
+/Users/user/RiderProjects/5homework/5homework/bin/Debug/net10.0/5homework.pdb
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.GeneratedMSBuildEditorConfig.editorconfig
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.AssemblyInfoInputs.cache
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.AssemblyInfo.cs
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.csproj.CoreCompileInputs.cache
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.sourcelink.json
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.dll
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/refint/5homework.dll
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.pdb
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/5homework.genruntimeconfig.cache
+/Users/user/RiderProjects/5homework/5homework/obj/Debug/net10.0/ref/5homework.dll
