@@ -5,57 +5,28 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("ДЗ 6.2");
-        var a = new LinkedList<LinkedList<int>>();
-        a.AddLast(new LinkedList<int>(new[] { 1, 2 }));
-        a.AddLast(new LinkedList<int>(new[] { 3, 4 }));
+        Console.WriteLine("ДЗ 6.3");
+        string[] months = { "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+            "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь" };
+        Random rnd = new Random();
+        var temperatures = new Dictionary<string, int[]>();
 
-        var b = new LinkedList<LinkedList<int>>();
-        b.AddLast(new LinkedList<int>(new[] { 5, 6 }));
-        b.AddLast(new LinkedList<int>(new[] { 7, 8 }));
-
-        var result = Multiply(a, b);
-        Print(result);
-    }
-
-    static LinkedList<LinkedList<int>> Multiply(LinkedList<LinkedList<int>> a, LinkedList<LinkedList<int>> b)
-    {
-        int n = a.Count;
-        var res = new LinkedList<LinkedList<int>>();
-        var rowA = a.First;
-
-        for (int i = 0; i < n; i++)
+        foreach (var month in months)
         {
-            var newRow = new LinkedList<int>();
-            var colBIndex = 0;
-            for (int j = 0; j < n; j++)
-            {
-                int sum = 0;
-                var rowB = b.First;
-                var colIndex = j;
-                while (rowB != null)
-                {
-                    var node = rowB.Value.First;
-                    for (int k = 0; k < colIndex; k++) node = node.Next;
-                    var nodeA = rowA.Value.First;
-                    for (int k = 0; k < colBIndex; k++) nodeA = nodeA.Next;
-                    sum += nodeA.Value * node.Value;
-                    rowB = rowB.Next;
-                }
-                newRow.AddLast(sum);
-            }
-            res.AddLast(newRow);
-            rowA = rowA.Next;
+            int[] days = new int[30];
+            for (int i = 0; i < 30; i++) days[i] = rnd.Next(-20, 35);
+            temperatures[month] = days;
         }
-        return res;
-    }
 
-    static void Print(LinkedList<LinkedList<int>> matrix)
-    {
-        foreach (var row in matrix)
+        var averages = new List<double>();
+        foreach (var kvp in temperatures)
         {
-            foreach (var val in row) Console.Write(val + "\t");
-            Console.WriteLine();
+            double sum = 0;
+            foreach (var t in kvp.Value) sum += t;
+            averages.Add(sum / 30.0);
         }
+        averages.Sort();
+
+        foreach (var avg in averages) Console.WriteLine($"{avg:F2}");
     }
 }
