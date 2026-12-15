@@ -1,34 +1,31 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.IO;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
-        Console.WriteLine("Задача 6.3");
-        Random rnd = new Random();
-        int[,] temperature = new int[12, 30];
+        Console.WriteLine("ДЗ 6.1");
+        if (args.Length == 0 || !File.Exists(args[0])) return;
 
-        for (int i = 0; i < 12; i++)
-        for (int j = 0; j < 30; j++)
-            temperature[i, j] = rnd.Next(-20, 35);
-
-        double[] averages = CalculateMonthlyAverages(temperature);
-        Array.Sort(averages);
-
-        for (int i = 0; i < 12; i++)
-            Console.WriteLine($"Месяц {i + 1}: {averages[i]:F2}");
+        List<char> content = new List<char>(File.ReadAllText(args[0]));
+        var (vowels, consonants) = CountLetters(content);
+        Console.WriteLine($"Гласных: {vowels}, Согласных: {consonants}");
     }
 
-    static double[] CalculateMonthlyAverages(int[,] temp)
+    static (int, int) CountLetters(List<char> list)
     {
-        double[] averages = new double[12];
-        for (int i = 0; i < 12; i++)
+        string vowelsStr = "аеёиоуыэюяaeiouyAEIOUYАЕЁИОУЫЭЮЯ";
+        int vowels = 0, consonants = 0;
+        foreach (char c in list)
         {
-            double sum = 0;
-            for (int j = 0; j < 30; j++)
-                sum += temp[i, j];
-            averages[i] = sum / 30.0;
+            if (char.IsLetter(c))
+            {
+                if (vowelsStr.IndexOf(c) >= 0) vowels++;
+                else consonants++;
+            }
         }
-        return averages;
+        return (vowels, consonants);
     }
 }
