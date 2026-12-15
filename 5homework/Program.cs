@@ -1,83 +1,52 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-
-class Grandma
-{
-    public string Name { get; set; }
-    public int Age { get; set; }
-    public Dictionary<string, string> Diseases { get; set; } = new Dictionary<string, string>();
-}
-
-class Hospital
-{
-    public string Name { get; set; }
-    public List<string> TreatedDiseases { get; set; } = new List<string>();
-    public int Capacity { get; set; }
-    public Stack<Grandma> Patients { get; set; } = new Stack<Grandma>();
-}
 
 class Program
 {
     static void Main()
     {
-        Console.WriteLine("Задача 3");
-        var hospitals = new List<Hospital>
+        Console.WriteLine("Задача 4");
+        var graph = new Dictionary<int, List<int>>
         {
-            new Hospital { Name = "Городская", TreatedDiseases = new List<string>{"Простуда", "Грипп"}, Capacity = 2 },
-            new Hospital { Name = "Кардио", TreatedDiseases = new List<string>{"Аритмия", "Гипертония"}, Capacity = 1 }
+            { 1, new List<int>{ 2, 3 } },
+            { 2, new List<int>{ 4 } },
+            { 3, new List<int>{ 4, 5 } },
+            { 4, new List<int>{ 6 } },
+            { 5, new List<int>{ 6 } },
+            { 6, new List<int>() }
         };
-        var queue = new Queue<Grandma>();
 
-        while (true)
+        var path = BfsShortestPath(graph, 1, 6);
+        Console.WriteLine("Кратчайший путь: " + string.Join(" -> ", path));
+    }
+
+    static List<int> BfsShortestPath(Dictionary<int, List<int>> graph, int start, int end)
+    {
+        var queue = new Queue<int>();
+        var parent = new Dictionary<int, int>();
+        queue.Enqueue(start);
+        parent[start] = -1;
+
+        while (queue.Count > 0)
         {
-            Console.WriteLine("1 - Добавить бабушку, 2 - Распределить, 3 - Статус, 0 - Выход");
-            string input = Console.ReadLine();
-            if (input == "0") break;
+            int node = queue.Dequeue();
+            if (node == end) break;
 
-            if (input == "1")
+            foreach (var neighbor in graph[node])
             {
-                Console.Write("Имя, возраст: ");
-                var p = Console.ReadLine().Split(' ');
-                var g = new Grandma { Name = p[0], Age = int.Parse(p[1]) };
-                Console.Write("Болезни (через запятую, пусто - нет): ");
-                string dis = Console.ReadLine();
-                if (!string.IsNullOrWhiteSpace(dis))
-                    foreach (var d in dis.Split(','))
-                        g.Diseases[d.Trim()] = "Лекарство";
-                queue.Enqueue(g);
-            }
-            else if (input == "2")
-            {
-                while (queue.Count > 0)
+                if (!parent.ContainsKey(neighbor))
                 {
-                    var g = queue.Dequeue();
-                    Hospital target = null;
-
-                    if (g.Diseases.Count == 0)
-                    {
-                        target = hospitals.FirstOrDefault(h => h.Patients.Count < h.Capacity);
-                    }
-                    else
-                    {
-                        target = hospitals.FirstOrDefault(h =>
-                            h.Patients.Count < h.Capacity &&
-                            h.TreatedDiseases.Intersect(g.Diseases.Keys).Count() > g.Diseases.Count * 0.5);
-                    }
-
-                    if (target != null) target.Patients.Push(g);
-                    else Console.WriteLine($"{g.Name} остаётся на улице плакать.");
-                }
-            }
-            else if (input == "3")
-            {
-                foreach (var h in hospitals)
-                {
-                    double fill = (double)h.Patients.Count / h.Capacity * 100;
-                    Console.WriteLine($"{h.Name}: {string.Join(", ", h.TreatedDiseases)} | Пациентов: {h.Patients.Count}/{h.Capacity} ({fill:F1}%)");
-                    foreach (var p in h.Patients) Console.WriteLine($"  - {p.Name}");
+                    parent[neighbor] = node;
+                    queue.Enqueue(neighbor);
                 }
             }
         }
+
+        if (!parent.ContainsKey(end)) return new List<int>();
+
+        var path = new List<int>();
+        for (int at = end; at != -1; at = parent[at]) path.Add(at);
+        path.Reverse();
+        return path;
     }
 }
